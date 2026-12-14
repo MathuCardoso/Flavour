@@ -20,7 +20,7 @@ class View
 		return $this->title;
 	}
 
-	public function setTitle($title)
+	public function setTitle(string $title)
 	{
 		$this->title = $title;
 
@@ -92,7 +92,7 @@ class View
 	 *
 	 * @return  self
 	 */
-	public function setLink($link)
+	public function setLink(string $link)
 	{
 		$this->link = $link;
 
