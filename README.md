@@ -195,4 +195,4 @@ Se a ideia for uma melhoria estrutural, vale abrir uma issue antes para alinhar 
 ## Autor
 
 **Matheus Cardoso**  
-Desenvolvedor responsável pelo projeto **Flavour**.
+Desenvolvedor responsável pelo projeto **ApexBase**.

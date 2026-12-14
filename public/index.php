@@ -23,7 +23,7 @@ set_exception_handler(function ($e) {
 		ob_end_clean();
 	}
 
-	if ($_ENV['APP_ENV'] === 'production') {
+	if ($_ENV['APP_ENV'] === 'prod') {
 		http_response_code(500);
 		addLog($e);
 		require_once errorsPath() . '/500.php';

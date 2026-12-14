@@ -1,13 +1,12 @@
 <?php
-
-$host = "localhost";
-$port = 8000;
+require "core/util/initDotEnv.php";
+$host = $_ENV['APP_HOST'];
 $publicPath = __DIR__ . '/public';
 
-echo "🚀 Servidor rodando em http://$host:$port\n";
+echo "🚀 Servidor rodando em http://$host\n";
 echo "📂 Servindo pasta: $publicPath\n";
 echo "🛑 Pressione Ctrl + C para parar\n\n";
 
-$command = "php -S {$host}:$port -t {$publicPath}";
+$command = "php -S {$host} -t {$publicPath}";
 
 passthru($command);
