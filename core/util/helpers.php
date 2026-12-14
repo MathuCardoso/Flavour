@@ -1,18 +1,16 @@
 <?php
 
 use Core\http\View;
+use Core\template\TemplateEngine;
 
 function loadView(string $file, array $var = []) {
 	$fullPath = viewPath() . "{$file}.php";
 
 		if (file_exists($fullPath)) {
-			if (!empty($var)) {
-				extract($var);
-			}
-
 			ob_start();
 			$view = new View();
-			require_once $fullPath;
+			$templateEngine = new TemplateEngine();
+			$templateEngine->render($fullPath, $var, $view);
 			ob_end_flush();
 			exit;
 		}
