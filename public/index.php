@@ -26,7 +26,7 @@ set_exception_handler(function ($e) {
 	if ($_ENV['APP_ENV'] === 'prod') {
 		http_response_code(500);
 		addLog($e);
-		require_once errorsPath() . '/500.php';
+		require_once errorsPath() . '/500.view.php';
 	} else {
 		throw $e;
 	}

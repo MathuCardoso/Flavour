@@ -2,17 +2,35 @@
 
 namespace Core\template;
 
-use Core\http\View;
 use RuntimeException;
 
 class TemplateEngine
 {
-	public function render(string $path, array $data = [], ?View $view = null): void
+	public function render(string $path, array $data = []): void
 	{
 		$template = file_get_contents($path);
 
 		if ($template === false) {
 			throw new RuntimeException("Não foi possível carregar o template: {$path}");
+		}
+
+		$layout = $this->extractLayout($template, $data);
+
+		if ($layout !== null) {
+			[$layoutName, $layoutData] = $layout;
+			$layoutPath = \layoutsPath() . "{$layoutName}.view.php";
+			$layoutTemplate = file_get_contents($layoutPath);
+
+			if ($layoutTemplate === false) {
+				throw new RuntimeException("Layout não encontrado: {$layoutName}");
+			}
+
+			if (substr_count($layoutTemplate, '@slot') !== 1) {
+				throw new RuntimeException("O layout {$layoutName} deve conter exatamente uma diretiva @slot.");
+			}
+
+			$template = str_replace('@slot', $template, $layoutTemplate);
+			$data = array_merge($data, $layoutData);
 		}
 
 		$template = preg_replace_callback(
@@ -25,5 +43,80 @@ class TemplateEngine
 
 		extract($data, EXTR_SKIP);
 		eval('?>' . $template);
+	}
+
+	private function extractLayout(string &$template, array $data): ?array
+	{
+		if (!preg_match('/@layout\s*\(/', $template, $directive, PREG_OFFSET_CAPTURE)) {
+			return null;
+		}
+
+		$matchedDirective = $directive[0][0];
+		$directiveStart = $directive[0][1];
+		$openingParenthesis = $directiveStart + \strlen($matchedDirective) - 1;
+		$length = \strlen($template);
+		$depth = 1;
+		$quote = null;
+		$escaped = false;
+		$closingParenthesis = null;
+
+		for ($index = $openingParenthesis + 1; $index < $length; $index++) {
+			$character = $template[$index];
+
+			if ($quote !== null) {
+				if ($escaped) {
+					$escaped = false;
+				} elseif ($character === '\\') {
+					$escaped = true;
+				} elseif ($character === $quote) {
+					$quote = null;
+				}
+
+				continue;
+			}
+
+			if ($character === '\'' || $character === '"') {
+				$quote = $character;
+			} elseif ($character === '(') {
+				$depth++;
+			} elseif ($character === ')' && --$depth === 0) {
+				$closingParenthesis = $index;
+
+				break;
+			}
+		}
+
+		if ($closingParenthesis === null) {
+			throw new RuntimeException('A diretiva @layout não foi fechada.');
+		}
+
+		$arguments = substr(
+			$template,
+			$openingParenthesis + 1,
+			$closingParenthesis - $openingParenthesis - 1
+		);
+		$scope = $data;
+		extract($scope, EXTR_SKIP);
+		$layoutArguments = eval('return [' . $arguments . '];');
+
+		if (
+			!\is_array($layoutArguments)
+			|| \count($layoutArguments) !== 2
+			|| !\is_string($layoutArguments[0] ?? null)
+			|| !\is_array($layoutArguments[1] ?? null)
+		) {
+			throw new RuntimeException('@layout espera o nome do layout e um array de dados.');
+		}
+
+		$layoutName = $layoutArguments[0];
+
+		if (!preg_match('/^[a-zA-Z0-9_\/-]+$/', $layoutName) || str_contains($layoutName, '..')) {
+			throw new RuntimeException('Nome de layout inválido.');
+		}
+
+		$template = substr($template, 0, $directiveStart)
+			. substr($template, $closingParenthesis + 1);
+
+		return [$layoutName, $layoutArguments[1]];
 	}
 }

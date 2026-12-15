@@ -106,14 +106,26 @@ Router::get('/user/{nome}/{idade}', function ($params) {
 
 ### Exemplo de carregamento de view
 
-Nos controllers, você pode renderizar uma view assim:
+Os arquivos de view usam a extensão `.view.php`. Nos controllers, carregue uma view pelo nome, sem a extensão:
 
 ```php
 public function index(): void
 {
-    $this->loadView('home');
+    loadView('home');
 }
 ```
+
+Uma view pode declarar um layout e passar dados para ele. O layout correspondente (`public/view/layouts/main.view.php`, neste exemplo) deve conter `@slot`, que será substituído pelo conteúdo da view:
+
+```php
+@layout('main', [
+    'title' => 'Home',
+    'css' => css('home'),
+    'js' => js('script')
+])
+```
+
+As variáveis informadas no segundo argumento ficam disponíveis no layout. A sintaxe `{{ $variavel }}` imprime valores com escape HTML.
 
 ## Estrutura do projeto
 
@@ -133,6 +145,8 @@ ApexBase/
 │   │   └── View.php
 │   ├── router/
 │   │   └── Router.php
+│   ├── template/
+│   │   └── TemplateEngine.php
 │   └── util/
 │       ├── helpers.php
 │       └── pathHelpers.php
@@ -144,15 +158,13 @@ ApexBase/
 │   ├── js/
 │   │   └── script.js
 │   └── view/
-│       ├── home.php
+│       ├── home.view.php
 │       ├── errors/
-│       │   ├── 404.php
-│       │   ├── 500.php
-│       │   └── dbError.php
+│       │   ├── 404.view.php
+│       │   ├── 500.view.php
+│       │   └── dbError.view.php
 │       └── layouts/
-│           └── html_template/
-│               ├── footer.php
-│               └── header.php
+│           └── main.view.php
 ├── routes/
 │   └── web.php
 ├── storage/

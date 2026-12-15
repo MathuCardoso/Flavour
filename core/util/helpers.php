@@ -1,21 +1,30 @@
 <?php
 
-use Core\http\View;
 use Core\template\TemplateEngine;
 
 function loadView(string $file, array $var = []) {
-	$fullPath = viewPath() . "{$file}.php";
+	$fullPath = viewPath() . "{$file}.view.php";
 
 		if (file_exists($fullPath)) {
 			ob_start();
-			$view = new View();
 			$templateEngine = new TemplateEngine();
-			$templateEngine->render($fullPath, $var, $view);
+			$templateEngine->render($fullPath, $var);
 			ob_end_flush();
 			exit;
 		}
 		httpError(404);
 		exit;
+}
+
+function renderCss(array | string $cssLinks) {
+	foreach((array) $cssLinks as $css) {
+		echo "<link rel='stylesheet' href='$css'>";
+	}
+}
+function renderJs(array | string $jsLinks) {
+	foreach((array) $jsLinks as $js) {
+		echo "<script src='$js'></script>";
+	}
 }
 
 function method(string $method) {

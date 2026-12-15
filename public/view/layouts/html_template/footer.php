@@ -1,3 +1,0 @@
-<?= $this->getJs(); ?>
-</body>
-</html>
