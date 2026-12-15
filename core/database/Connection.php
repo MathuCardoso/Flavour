@@ -26,7 +26,7 @@ class Connection
                 );
             } catch (PDOException $p) {
                 $exception = $p;
-                require_once errorsPath() . "dbError.php";
+                require_once errorsPath() . "dbError.view.php";
                 exit;
             }
         }

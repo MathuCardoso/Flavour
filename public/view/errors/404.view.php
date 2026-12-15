@@ -1,6 +1,8 @@
-<?php
-$view->includeHtmlHeader();
-?>
+@layout('main', [
+    'title' => '404 - Página não encontrada',
+    'css' => [],
+    'js' => []
+])
 
 <style>
     * {
@@ -81,6 +83,3 @@ $view->includeHtmlHeader();
     <a href="/">Voltar para a página inicial</a>
 
 </div>
-<?php
-$view->includeHtmlFooter();
-?>

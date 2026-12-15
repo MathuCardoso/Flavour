@@ -1,14 +1,13 @@
-<?php
-
-$view->setStyles([css('home')])
-->setTitle('Bem-vindo!')
-->includeHtmlHeader();
-?>
+@layout('main', [
+    'title' => 'Bem-vindo!',
+    'css'   => css('home'),
+    'js'    => js('script')
+])
 
 <div class="container">
 
     <h1>🚀 <?= appName(); ?>!</h1>
-    <!-- <p>Seu nome é: <?= $nome ?></p> -->
+    <!-- <p>Seu nome é: {{ $nome }}</p> -->
     <h2>Seu projeto PHP está funcionando!</h2>
 
     <p>
@@ -21,8 +20,3 @@ $view->setStyles([css('home')])
     </div>
 
 </div>
-
-
-<?php
-$view->setJs(['script'])->includeHtmlFooter();
-?>

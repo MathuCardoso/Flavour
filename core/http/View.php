@@ -99,20 +99,6 @@ class View
 		return $this;
 	}
 
-	public function includeHtmlHeader()
-	{
-		require_once layoutsPath() . 'html_template/header.php';
-
-		return $this;
-	}
-
-	public function includeHtmlFooter()
-	{
-		require_once layoutsPath() . 'html_template/footer.php';
-
-		return $this;
-	}
-
 	public function routeIs(string $route): bool
 	{
 		if ($_SERVER['REQUEST_URI'] === $route) {
