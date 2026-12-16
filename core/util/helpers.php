@@ -27,17 +27,24 @@ function renderJs(array | string $jsLinks) {
 	}
 }
 
-function method(string $method) {
-		$method = strtoupper($method);
-		return "<input type='hidden' name='__method' value='{$method}'>";
+function method(string $method): string {
+	$method = strtoupper(trim($method));
+
+	if (!preg_match('/^[!#$%&\'*+\-.^_`|~0-9A-Z-]+$/D', $method)) {
+		throw new InvalidArgumentException('Método HTTP inválido.');
+	}
+
+	$method = htmlspecialchars($method, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+	return "<input type='hidden' name='__method' value='{$method}'>";
 }
 
-function put() {
-		method("PUT");
+function put(): string {
+		return method("PUT");
 }
 
-function delete() {
-		method("DELETE");
+function delete(): string {
+		return method("DELETE");
 }
 
 function appName()
