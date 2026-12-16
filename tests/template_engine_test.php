@@ -58,4 +58,11 @@ assertTemplateOutput(
 	'Blocos condicionais aninhados devem ser suportados.'
 );
 
+assertTemplateOutput(
+	'FLAVOUR',
+	'@php $message = strtoupper($name); @endphp{{ $message }}',
+	['name' => 'Flavour'],
+	'@php deve executar código PHP até a diretiva @endphp.'
+);
+
 echo "Diretivas condicionais do TemplateEngine OK.\n";

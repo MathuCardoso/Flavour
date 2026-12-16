@@ -33,6 +33,7 @@ class TemplateEngine
 			$data = array_merge($data, $layoutData);
 		}
 
+		$template = $this->compilePhpBlocks($template);
 		$template = $this->compileConditionals($template);
 
 		$template = preg_replace_callback(
@@ -45,6 +46,28 @@ class TemplateEngine
 
 		extract($data, EXTR_SKIP);
 		eval('?>' . $template);
+	}
+
+	private function compilePhpBlocks(string $template): string
+	{
+		preg_match_all('/@(endphp|php)\b/', $template, $directives);
+		$blockOpen = false;
+
+		foreach ($directives[1] as $directive) {
+			if (($directive === 'php') === $blockOpen) {
+				throw new RuntimeException('As diretivas @php e @endphp devem estar corretamente pareadas.');
+			}
+
+			$blockOpen = $directive === 'php';
+		}
+
+		if ($blockOpen) {
+			throw new RuntimeException('Cada diretiva @php deve possuir uma diretiva @endphp correspondente.');
+		}
+
+		$template = preg_replace('/@php\b/', '<?php ', $template);
+
+		return preg_replace('/@endphp\b/', ' ?>', $template);
 	}
 
 	private function compileConditionals(string $template): string
