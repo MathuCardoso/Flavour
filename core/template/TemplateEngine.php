@@ -33,6 +33,8 @@ class TemplateEngine
 			$data = array_merge($data, $layoutData);
 		}
 
+		$template = $this->compileConditionals($template);
+
 		$template = preg_replace_callback(
 			'/\{\{\s*(.*?)\s*\}\}/s',
 			static function (array $matches): string {
@@ -43,6 +45,68 @@ class TemplateEngine
 
 		extract($data, EXTR_SKIP);
 		eval('?>' . $template);
+	}
+
+	private function compileConditionals(string $template): string
+	{
+		$offset = 0;
+
+		while (preg_match('/@(if|elseif)\s*\(/', $template, $directive, PREG_OFFSET_CAPTURE, $offset)) {
+			$directiveStart = $directive[0][1];
+			$openingParenthesis = $directiveStart + \strlen($directive[0][0]) - 1;
+			$length = \strlen($template);
+			$depth = 1;
+			$quote = null;
+			$escaped = false;
+			$closingParenthesis = null;
+
+			for ($index = $openingParenthesis + 1; $index < $length; $index++) {
+				$character = $template[$index];
+
+				if ($quote !== null) {
+					if ($escaped) {
+						$escaped = false;
+					} elseif ($character === '\\') {
+						$escaped = true;
+					} elseif ($character === $quote) {
+						$quote = null;
+					}
+
+					continue;
+				}
+
+				if ($character === '\'' || $character === '"') {
+					$quote = $character;
+				} elseif ($character === '(') {
+					$depth++;
+				} elseif ($character === ')' && --$depth === 0) {
+					$closingParenthesis = $index;
+
+					break;
+				}
+			}
+
+			if ($closingParenthesis === null) {
+				throw new RuntimeException("A diretiva @{$directive[1][0]} não foi fechada.");
+			}
+
+			$condition = substr(
+				$template,
+				$openingParenthesis + 1,
+				$closingParenthesis - $openingParenthesis - 1
+			);
+			$phpDirective = $directive[1][0] === 'if'
+				? '<?php if (' . $condition . '): ?>'
+				: '<?php elseif (' . $condition . '): ?>';
+			$matchedLength = $closingParenthesis - $directiveStart + 1;
+			$template = substr_replace($template, $phpDirective, $directiveStart, $matchedLength);
+			$offset = $directiveStart + \strlen($phpDirective);
+		}
+
+		$template = preg_replace('/@else\b/', '<?php else: ?>', $template);
+		$template = preg_replace('/@endif\b/', '<?php endif; ?>', $template);
+
+		return $template;
 	}
 
 	private function extractLayout(string &$template, array $data): ?array
